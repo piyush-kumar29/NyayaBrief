@@ -14,6 +14,9 @@ export async function GET() {
 
   return NextResponse.json({
     user,
-    users: user.role === "Admin" ? listSafeUsers() : undefined,
+    users:
+      user.role === "Admin" || user.role === "ADMIN"
+        ? await listSafeUsers()
+        : undefined,
   });
 }

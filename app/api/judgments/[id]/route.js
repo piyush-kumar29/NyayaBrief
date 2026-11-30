@@ -9,13 +9,13 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 
 export async function GET(_request, context) {
   const { id } = await context.params;
-  const judgment = getJudgmentByIdFromStore(id);
+  const judgment = await getJudgmentByIdFromStore(id);
 
   if (!judgment) {
     return NextResponse.json({ error: "Judgment not found" }, { status: 404 });
   }
 
-  const hearings = getHearingsByJudgmentId(id);
+  const hearings = await getHearingsByJudgmentId(id);
   return NextResponse.json({ judgment, hearings });
 }
 
@@ -28,7 +28,12 @@ export async function PATCH(request, context) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (user.role !== "Court Official" && user.role !== "Admin") {
+  if (
+    user.role !== "Court Official" &&
+    user.role !== "COURT_OFFICIAL" &&
+    user.role !== "Admin" &&
+    user.role !== "ADMIN"
+  ) {
     return NextResponse.json(
       {
         error:
@@ -42,7 +47,7 @@ export async function PATCH(request, context) {
   const body = await request.json();
 
   if (body.action === "toggleCitation" && body.citationId) {
-    const updated = toggleCitationVerificationInStore(id, body.citationId);
+    const updated = await toggleCitationVerificationInStore(id, body.citationId);
     if (!updated) {
       return NextResponse.json(
         { error: "Judgment not found" },

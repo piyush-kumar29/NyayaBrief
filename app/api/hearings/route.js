@@ -5,7 +5,7 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 import { isWithin48Hours } from "@/lib/mockData";
 
 export async function GET() {
-  return NextResponse.json({ hearings: getAllHearings() });
+  return NextResponse.json({ hearings: await getAllHearings() });
 }
 
 export async function POST(request) {
@@ -38,6 +38,6 @@ export async function POST(request) {
     isUrgent48h: isWithin48Hours(body.scheduledAt),
   };
 
-  addHearingToStore(hearing);
+  await addHearingToStore(hearing);
   return NextResponse.json({ hearing }, { status: 201 });
 }

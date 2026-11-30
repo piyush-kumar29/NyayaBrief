@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const judgment = getJudgmentByIdFromStore(id);
+  const judgment = await getJudgmentByIdFromStore(id);
 
   if (!judgment) {
     return {
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
 export default async function JudgmentDetailPage({ params, searchParams }) {
   const { id } = await params;
   const { fresh } = await searchParams;
-  const judgment = getJudgmentByIdFromStore(id);
+  const judgment = await getJudgmentByIdFromStore(id);
 
   if (!judgment) {
     notFound();
@@ -40,8 +40,10 @@ export default async function JudgmentDetailPage({ params, searchParams }) {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const user = await verifySessionToken(token);
 
-  const hearings = getHearingsByJudgmentId(id);
-  const allJudgments = getAllJudgments();
+  const [hearings, allJudgments] = await Promise.all([
+    getHearingsByJudgmentId(id),
+    getAllJudgments(),
+  ]);
 
   return (
     <CaseDetailView

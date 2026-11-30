@@ -64,7 +64,7 @@ export async function POST(request) {
       presidingOfficer,
     });
 
-    addJudgmentToStore(judgment);
+    await addJudgmentToStore(judgment, user.id);
     return NextResponse.json({ judgment }, { status: 201 });
   } catch (error) {
     console.error("Judgment upload error:", error);

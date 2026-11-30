@@ -261,7 +261,7 @@ export async function POST(request) {
       );
     }
 
-    const judgment = getJudgmentByIdFromStore(judgmentId);
+    const judgment = await getJudgmentByIdFromStore(judgmentId);
     if (!judgment) {
       return NextResponse.json(
         { error: "Judgment not found." },
@@ -289,7 +289,7 @@ export async function POST(request) {
       translation = buildStructuredFallbackTranslation(judgment, targetLang);
     }
 
-    cacheJudgmentTranslationInStore(judgmentId, targetLang, translation);
+    await cacheJudgmentTranslationInStore(judgmentId, targetLang, translation);
     return NextResponse.json({ translation, cached: false });
   } catch (error) {
     console.error("Translate API error:", error);

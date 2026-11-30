@@ -12,9 +12,13 @@ export default async function DashboardPage() {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const user = await verifySessionToken(token);
 
-  const judgments = getAllJudgments();
-  const hearings = getAllHearings();
-  const adminUsers = user?.role === "Admin" ? listSafeUsers() : undefined;
+  const [judgments, hearings, adminUsers] = await Promise.all([
+    getAllJudgments(),
+    getAllHearings(),
+    user?.role === "Admin" || user?.role === "ADMIN"
+      ? listSafeUsers()
+      : Promise.resolve(undefined),
+  ]);
 
   return (
     <Suspense

@@ -29,7 +29,12 @@ export async function toggleCitationVerificationAction({
     return { ok: false, error: "Authentication required." };
   }
 
-  if (user.role !== "Court Official" && user.role !== "Admin") {
+  if (
+    user.role !== "Court Official" &&
+    user.role !== "COURT_OFFICIAL" &&
+    user.role !== "Admin" &&
+    user.role !== "ADMIN"
+  ) {
     return {
       ok: false,
       error:
@@ -41,7 +46,10 @@ export async function toggleCitationVerificationAction({
     return { ok: false, error: "Missing judgment or citation identifier." };
   }
 
-  const updated = toggleCitationVerificationInStore(judgmentId, citationId);
+  const updated = await toggleCitationVerificationInStore(
+    judgmentId,
+    citationId
+  );
   if (!updated) {
     return { ok: false, error: "Judgment record not found." };
   }
@@ -98,7 +106,7 @@ export async function scheduleHearingAction(payload) {
     isUrgent48h: isWithin48Hours(scheduledAt),
   };
 
-  addHearingToStore(hearing);
+  await addHearingToStore(hearing);
   revalidatePath(`/dashboard/judgments/${payload.judgmentId}`);
   revalidatePath("/dashboard");
 
