@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -62,10 +62,18 @@ export function DashboardOverview({
   );
   const [judgments, setJudgments] = useState(initialJudgments);
   const [hearings] = useState(initialHearings);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [divisionFilter, setDivisionFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [tableQuery, setTableQuery] = useState("");
   const [precedentQuery, setPrecedentQuery] = useState("");
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const handleAddJudgment = useCallback((newJ) => {
     setJudgments((prev) => [newJ, ...prev.filter((j) => j.id !== newJ.id)]);
@@ -90,9 +98,23 @@ export function DashboardOverview({
     });
   }, [judgments, divisionFilter, statusFilter, tableQuery]);
 
+  const upcomingHearings = useMemo(() => {
+    return hearings
+      .filter((h) => {
+        const tMs = new Date(h.scheduledAt).getTime();
+        return Number.isFinite(tMs) && tMs >= nowMs;
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
+      );
+  }, [hearings, nowMs]);
+
   const urgentHearingsCount = useMemo(
-    () => hearings.filter((h) => isWithin48Hours(h.scheduledAt)).length,
-    [hearings]
+    () =>
+      upcomingHearings.filter((h) => isWithin48Hours(h.scheduledAt, nowMs))
+        .length,
+    [upcomingHearings, nowMs]
   );
 
   const citationStats = useMemo(() => {
@@ -455,14 +477,13 @@ export function DashboardOverview({
                     </div>
 
                     <div className="p-5 space-y-4">
-                      {hearings.map((hearing, index) => {
-                        const urgent = isWithin48Hours(hearing.scheduledAt);
-                        const { dateLabel, timeLabel } = formatIndianDateTime(
-                          hearing.scheduledAt
-                        );
+                      {upcomingHearings.map((hearing, index) => {
+                        const urgent = isWithin48Hours(hearing.scheduledAt, nowMs);
+                        const { dateLabel, timeLabel, countdownLabel } =
+                          formatIndianDateTime(hearing.scheduledAt, nowMs);
                         return (
                           <div key={hearing.id} className="relative pl-6">
-                            {index !== hearings.length - 1 && (
+                            {index !== upcomingHearings.length - 1 && (
                               <span className="absolute left-[7px] top-4 bottom-[-16px] w-px bg-[#06272B]/20" />
                             )}
                             <span
@@ -483,13 +504,15 @@ export function DashboardOverview({
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span
+                                  suppressHydrationWarning
                                   className={`font-mono text-[11px] font-medium tabular-nums ${
                                     urgent
                                       ? "text-[#F7D294]"
                                       : "text-[#06272B]/75"
                                   }`}
                                 >
-                                  {dateLabel} · {timeLabel}
+                                  {dateLabel} · {timeLabel} IST
+                                  {countdownLabel ? ` (${countdownLabel})` : ""}
                                 </span>
                                 {urgent && (
                                   <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 bg-[#E87A00] text-[#06272B] font-semibold rounded-full">
@@ -617,11 +640,10 @@ export function DashboardOverview({
                 </div>
 
                 <div className="space-y-3">
-                  {hearings.map((hearing) => {
-                    const urgent = isWithin48Hours(hearing.scheduledAt);
-                    const { dateLabel, timeLabel } = formatIndianDateTime(
-                      hearing.scheduledAt
-                    );
+                  {upcomingHearings.map((hearing) => {
+                    const urgent = isWithin48Hours(hearing.scheduledAt, nowMs);
+                    const { dateLabel, timeLabel, countdownLabel } =
+                      formatIndianDateTime(hearing.scheduledAt, nowMs);
                     return (
                       <Link
                         key={hearing.id}
@@ -655,11 +677,18 @@ export function DashboardOverview({
                           </p>
                         </div>
                         <div className="text-left sm:text-right shrink-0">
-                          <p className="font-mono text-xs font-medium tabular-nums">
+                          <p
+                            suppressHydrationWarning
+                            className="font-mono text-xs font-medium tabular-nums"
+                          >
                             {dateLabel}
                           </p>
-                          <p className="font-mono text-[11px] opacity-70 mt-0.5 tabular-nums">
+                          <p
+                            suppressHydrationWarning
+                            className="font-mono text-[11px] opacity-75 mt-0.5 tabular-nums"
+                          >
                             {timeLabel} IST
+                            {countdownLabel ? ` · ${countdownLabel}` : ""}
                           </p>
                         </div>
                       </Link>

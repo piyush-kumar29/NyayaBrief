@@ -55,12 +55,14 @@ export function CommandSearchModal({
         );
       })
       .map((h) => {
-        const { dateLabel, timeLabel } = formatIndianDateTime(h.scheduledAt);
+        const { dateLabel, timeLabel, countdownLabel } = formatIndianDateTime(
+          h.scheduledAt
+        );
         return {
           kind: "hearing",
           id: h.id,
           title: `${h.caseNumber} — ${h.purpose}`,
-          subtitle: `${dateLabel}, ${timeLabel} · ${h.courtName}`,
+          subtitle: `${dateLabel}, ${timeLabel} IST${countdownLabel ? ` (${countdownLabel})` : ""} · ${h.courtName}`,
           badge: isWithin48Hours(h.scheduledAt) ? "Urgent < 48h" : h.stage,
           href: `/dashboard/judgments/${h.judgmentId}`,
           urgent: isWithin48Hours(h.scheduledAt),

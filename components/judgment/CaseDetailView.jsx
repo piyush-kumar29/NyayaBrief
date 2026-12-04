@@ -1073,9 +1073,8 @@ export function CaseDetailView({
                     <div className="space-y-3">
                       {hearings.map((h) => {
                         const urgent = isWithin48Hours(h.scheduledAt);
-                        const { dateLabel, timeLabel } = formatIndianDateTime(
-                          h.scheduledAt
-                        );
+                        const { dateLabel, timeLabel, countdownLabel } =
+                          formatIndianDateTime(h.scheduledAt);
                         return (
                           <div
                             key={h.id}
@@ -1087,11 +1086,13 @@ export function CaseDetailView({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span
+                                suppressHydrationWarning
                                 className={`font-mono text-xs font-medium tabular-nums ${
                                   urgent ? "text-[#F7D294]" : "text-[#06272B]"
                                 }`}
                               >
                                 {dateLabel} · {timeLabel} IST
+                                {countdownLabel ? ` (${countdownLabel})` : ""}
                               </span>
                               <div className="flex items-center gap-2">
                                 <span
